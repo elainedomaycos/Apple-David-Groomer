@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
-import { BookingForm, valuesFrom } from "@/components/BookingForm";
+import { BookingForm } from "@/components/BookingForm";
+import { valuesFrom } from "@/lib/booking-form";
 import { useBookings } from "@/lib/bookings";
 
 export const Route = createFileRoute("/bookings/$id/edit")({

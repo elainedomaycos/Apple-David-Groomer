@@ -9,9 +9,7 @@ const tones: Record<Status, string> = {
 
 export function StatusPill({ status }: { status: Status }) {
   return (
-    <span
-      className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${tones[status]}`}
-    >
+    <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${tones[status]}`}>
       {status}
     </span>
   );

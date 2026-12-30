@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CalendarHeart, LayoutGrid, LogOut, PawPrint, Plus, Scissors } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { isLoggedIn, logout } from "@/lib/auth";
 
 export function AppShell({
   title,
@@ -14,6 +15,15 @@ export function AppShell({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!isLoggedIn()) {
+      navigate({ to: "/", replace: true });
+      return;
+    }
+    setReady(true);
+  }, [navigate]);
 
   const navItems = [
     { to: "/dashboard", icon: LayoutGrid, label: "Dashboard" },
@@ -39,6 +49,8 @@ export function AppShell({
       ))}
     </nav>
   );
+
+  if (!ready) return null;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -92,7 +104,7 @@ export function AppShell({
           </nav>
           <button
             onClick={() => {
-              localStorage.removeItem("apple-david-user");
+              logout();
               navigate({ to: "/" });
             }}
             className="mt-auto rounded-2xl p-3 text-muted-foreground transition-colors hover:bg-secondary"

@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock, Mail, PawPrint, TriangleAlert } from "lucide-react";
+import { isLoggedIn, login } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,6 +27,10 @@ function LoginPage() {
   const [email, setEmail] = useState("groomer@appledavid.ph");
   const [password, setPassword] = useState("appledavid123");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isLoggedIn()) navigate({ to: "/dashboard", replace: true });
+  }, [navigate]);
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4 md:p-10">
@@ -66,7 +71,10 @@ function LoginPage() {
                 setError("Email and password are required.");
                 return;
               }
-              localStorage.setItem("apple-david-user", email);
+              if (!login(email, password)) {
+                setError("Invalid email or password.");
+                return;
+              }
               navigate({ to: "/dashboard" });
             }}
           >

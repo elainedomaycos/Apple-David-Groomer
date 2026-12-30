@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext } from "react";
 
 export const SERVICES = [
   { name: "Bath & Dry", price: 250 },
@@ -50,7 +50,58 @@ export function peso(n: number) {
   return `₱${n.toLocaleString("en-PH")}`;
 }
 
-const seed: Booking[] = [
+function dayOffset(days: number) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function makeSeed(): Booking[] {
+  return [
+    {
+      id: "1",
+      code: "BK-001",
+      ownerName: "Maria Santos",
+      petName: "Mochi",
+      petType: "Dog",
+      service: "Full Grooming",
+      price: 500,
+      date: dayOffset(1),
+      time: "10:00",
+      status: "Confirmed",
+    },
+    {
+      id: "2",
+      code: "BK-002",
+      ownerName: "Juan Dela Cruz",
+      petName: "Bruno",
+      petType: "Dog",
+      service: "Bath & Dry",
+      price: 250,
+      date: dayOffset(2),
+      time: "13:30",
+      status: "Pending",
+    },
+    {
+      id: "3",
+      code: "BK-003",
+      ownerName: "Andrea Lim",
+      petName: "Milky",
+      petType: "Cat",
+      service: "Nail Trimming",
+      price: 150,
+      date: dayOffset(-1),
+      time: "09:00",
+      status: "Completed",
+    },
+  ];
+}
+
+export const OLD_SEED: Booking[] = [
   {
     id: "1",
     code: "BK-001",
@@ -89,9 +140,9 @@ const seed: Booking[] = [
   },
 ];
 
-const KEY = "apple-david-bookings";
+export const BOOKINGS_KEY = "apple-david-bookings";
 
-type Ctx = {
+export type BookingsCtx = {
   bookings: Booking[];
   get: (id: string) => Booking | undefined;
   add: (b: Omit<Booking, "id" | "code">) => Booking;
@@ -100,62 +151,7 @@ type Ctx = {
   hasDuplicate: (petName: string, date: string, time: string, ignoreId?: string) => boolean;
 };
 
-const BookingsContext = createContext<Ctx | null>(null);
-
-export function BookingsProvider({ children }: { children: ReactNode }) {
-  const [bookings, setBookings] = useState<Booking[]>(seed);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setBookings(JSON.parse(raw) as Booking[]);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(bookings));
-    } catch {
-      /* ignore */
-    }
-  }, [bookings]);
-
-  const value = useMemo<Ctx>(
-    () => ({
-      bookings,
-      get: (id) => bookings.find((b) => b.id === id),
-      add: (data) => {
-        const next = bookings.reduce((max, b) => {
-          const n = Number(b.code.replace(/\D/g, ""));
-          return Number.isFinite(n) && n > max ? n : max;
-        }, 0);
-        const booking: Booking = {
-          ...data,
-          id: crypto.randomUUID(),
-          code: `BK-${String(next + 1).padStart(3, "0")}`,
-        };
-        setBookings((prev) => [...prev, booking]);
-        return booking;
-      },
-      update: (id, patch) =>
-        setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b))),
-      remove: (id) => setBookings((prev) => prev.filter((b) => b.id !== id)),
-      hasDuplicate: (petName, date, time, ignoreId) =>
-        bookings.some(
-          (b) =>
-            b.id !== ignoreId &&
-            b.petName.trim().toLowerCase() === petName.trim().toLowerCase() &&
-            b.date === date &&
-            b.time === time,
-        ),
-    }),
-    [bookings],
-  );
-
-  return <BookingsContext.Provider value={value}>{children}</BookingsContext.Provider>;
-}
+export const BookingsContext = createContext<BookingsCtx | null>(null);
 
 export function useBookings() {
   const ctx = useContext(BookingsContext);
